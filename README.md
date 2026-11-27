@@ -1,11 +1,15 @@
 # 范家豪｜嵌入式人工智慧與底層韌體
 
-我開發嵌入式 Linux 系統與微控制器（MCU）韌體，也把量化模型部署到板上加速器。實作涵蓋板級支援套件（BSP）的接腳與記憶體配置、異質多核心通訊，以及影像推論、感測和控制的平行處理。
+我專注於嵌入式 Linux 板級支援套件（BSP）整合、微控制器（MCU）韌體開發與邊緣人工智慧部署。在異質多核心平台上，我配置各核心使用的周邊與記憶體，並實作跨核心通訊。Linux 端以多行程與多執行緒處理影像與網路傳輸，韌體端負責感測與即時控制。
+
+在 STM32N6 上，我將實例分割模型量化後部署至神經網路處理器（NPU），量測板端推論延遲，並用同一組影像驗證不同記憶體配置下的模型輸出逐位元組一致。
 
 <details>
 <summary>English overview</summary>
 
-I'm **Fan Chia-Hao**. I develop embedded Linux systems and microcontroller firmware, with a focus on board support, heterogeneous multicore communication, and on-device inference.
+I'm **Fan Chia-Hao**. I integrate board support packages for embedded Linux, develop microcontroller firmware, and deploy models on edge AI accelerators. On heterogeneous multicore platforms, I assign peripherals and memory to each core and implement the communication between them. I use processes and threads on Linux for vision and network traffic, while firmware handles sensing and real-time control.
+
+On the STM32N6, I quantized an instance segmentation model and deployed it on the neural processing unit. I measured inference latency on the board and verified that two memory configurations produced byte-identical outputs for the same set of images.
 
 - [STM32N6 Dual-Model Voice Object Finder](https://github.com/fan-gu-hao/stm32n6-voice-object-finder) runs a custom keyword spotter and a continuously running vision model on one shared accelerator. Voice commands select the object to find.
 - [beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu](https://github.com/fan-gu-hao/beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu-dual-model-collaborative-inference) uses Hailo-8L detections to guide pose estimation on TI C71/MMA, then combines the results with load-cell readings from the R5F.
