@@ -1,15 +1,19 @@
 # 范家豪｜嵌入式人工智慧與底層韌體
 
-我專注於嵌入式 Linux 板級支援套件（BSP）整合、微控制器（MCU）韌體開發與邊緣人工智慧部署。在異質多核心平台上，我配置各核心使用的周邊與記憶體，並實作跨核心通訊。Linux 端以多行程與多執行緒處理影像與網路傳輸，韌體端負責感測與即時控制。
+我開發嵌入式 Linux 系統與微控制器（MCU）韌體，專注於板級支援套件（BSP）整合與邊緣運算。我為異質多核心平台配置周邊與記憶體，並實作跨核心通訊。例如在 STM32MP1 上，我讓 A7 的 Linux 觸控介面能啟停 M4 的測距工作，並即時顯示距離曲線。
 
-在 STM32N6 上，我將實例分割模型量化後部署至神經網路處理器（NPU），量測板端推論延遲，並用同一組影像驗證不同記憶體配置下的模型輸出逐位元組一致。
+我獨立打造可巡邏避障與 5G 遠端操控的**智慧車**，從元件選型、電源分路與配線，到車載軟體與控制韌體整合。Jetson Orin Nano 的圖形處理器（GPU）在車上執行影像分割。我將推論與網路傳輸拆成獨立行程，以不同執行緒處理雷達與控制通訊，並由 STM32F412 負責油門、轉向及四向測距保護。
+
+在 **BeagleBone AI-64** 上，我用 Hailo-8L 找出人物，再依偵測框裁切影像，交由 TI C71 搭配矩陣乘法加速器（MMA）估測人體姿態，並結合 R5F 取得的荷重資料判斷物品放置與移除。在 **STM32N6** 上，我讓量化的語音與視覺模型共用一顆神經網路處理器（NPU）。另在實例分割專案中，我量測板端推論延遲，並以 50 張影像驗證兩種記憶體配置的輸出逐位元組一致。
 
 <details>
 <summary>English overview</summary>
 
-I'm **Fan Chia-Hao**. I integrate board support packages for embedded Linux, develop microcontroller firmware, and deploy models on edge AI accelerators. On heterogeneous multicore platforms, I assign peripherals and memory to each core and implement the communication between them. I use processes and threads on Linux for vision and network traffic, while firmware handles sensing and real-time control.
+I'm **Fan Chia-Hao**. I develop embedded Linux systems and microcontroller firmware, with a focus on board support package (BSP) integration and edge computing. I assign peripherals and memory to individual cores and implement communication between them. On the STM32MP1, my Linux touchscreen application on the Cortex-A7 starts and stops ranging on the Cortex-M4 and plots the measurements as they arrive.
 
-On the STM32N6, I quantized an instance segmentation model and deployed it on the neural processing unit. I measured inference latency on the board and verified that two memory configurations produced byte-identical outputs for the same set of images.
+I independently built a **smart car** for autonomous patrol, obstacle avoidance, and 5G teleoperation. My work spanned component selection, power distribution, wiring, onboard software, and control firmware. A Jetson Orin Nano runs image segmentation on its GPU. I separated inference and network streaming into different processes and used dedicated threads for LiDAR and control communication. The STM32F412 handles throttle, steering, and protection based on four-direction ranging.
+
+On the **BeagleBone AI-64**, I use Hailo-8L person detections to crop images for pose estimation on the TI C71 and its matrix multiplication accelerator (MMA). I combine pose results with load-cell readings from the R5F to identify when an object is placed on or removed from the platform. On the **STM32N6**, I deployed quantized speech and vision models that share one neural processing unit. In a separate instance segmentation project, I measured on-board inference latency and verified byte-identical outputs across two memory configurations on 50 images.
 
 - [STM32N6 Dual-Model Voice Object Finder](https://github.com/fan-gu-hao/stm32n6-voice-object-finder) runs a custom keyword spotter and a continuously running vision model on one shared accelerator. Voice commands select the object to find.
 - [beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu](https://github.com/fan-gu-hao/beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu-dual-model-collaborative-inference) uses Hailo-8L detections to guide pose estimation on TI C71/MMA, then combines the results with load-cell readings from the R5F.
