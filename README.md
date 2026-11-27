@@ -7,9 +7,9 @@
 
 I'm **Fan Chia-Hao**. I develop embedded Linux systems and microcontroller firmware, with a focus on board support, heterogeneous multicore communication, and on-device inference.
 
-- [STM32N6 voice-guided object finder](https://github.com/fan-gu-hao/stm32n6-voice-object-finder) runs a custom keyword spotter and a continuously running vision model on one shared accelerator. Voice commands select the object to find.
-- [BeagleBone AI-64 sensing platform](https://github.com/fan-gu-hao/beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu-dual-model-collaborative-inference) uses Hailo-8L detections to guide pose estimation on TI C71/MMA, then combines the results with load-cell readings from the R5F.
-- [STM32MP1 ranging platform](https://github.com/fan-gu-hao/stm32mp1-a7-m4-system-integration) connects a Linux touchscreen application on the Cortex-A7 to a time-of-flight sensor managed by Cortex-M4 firmware.
+- [STM32N6 Dual-Model Voice Object Finder](https://github.com/fan-gu-hao/stm32n6-voice-object-finder) runs a custom keyword spotter and a continuously running vision model on one shared accelerator. Voice commands select the object to find.
+- [beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu](https://github.com/fan-gu-hao/beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu-dual-model-collaborative-inference) uses Hailo-8L detections to guide pose estimation on TI C71/MMA, then combines the results with load-cell readings from the R5F.
+- [STM32MP1 Heterogeneous-Core Ranging and Visualization Platform](https://github.com/fan-gu-hao/stm32mp1-a7-m4-system-integration) connects a Linux touchscreen application on the Cortex-A7 to a time-of-flight sensor managed by Cortex-M4 firmware.
 - [STM32N6 instance segmentation](https://github.com/fan-gu-hao/stm32n6-instance-segmentation) runs an INT8 YOLOv8n-seg model on the board. Fixed-input inference averaged 48.61 ms, and two memory configurations produced byte-identical outputs on 50 images.
 - [Smart car](https://github.com/fan-gu-hao/smart-car) pairs Jetson-based perception and patrol control with independent four-direction range protection on an STM32. I built the vehicle from power distribution and wiring through firmware and remote operation.
 
@@ -19,9 +19,9 @@ I'm **Fan Chia-Hao**. I develop embedded Linux systems and microcontroller firmw
 
 | 專案與原始碼 | 實作成果 | 展示與驗證 |
 | --- | --- | --- |
-| [STM32N6 語音與視覺雙模型找物](https://github.com/fan-gu-hao/stm32n6-voice-object-finder) | 說出物品的英文名稱，就能切換攝影機正在搜尋的目標。自行訓練的語音模型與持續做實例分割的視覺模型，依序使用同一顆神經網路處理器（NPU）。 | [實機影片](https://youtu.be/m7wET9g5u6k) · [語音測試](https://github.com/fan-gu-hao/stm32n6-voice-object-finder/blob/main/docs/results.md) |
-| [BeagleBone AI-64 雙加速器感測台](https://github.com/fan-gu-hao/beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu-dual-model-collaborative-inference) | 由 Hailo-8L 找出人物，依人物框裁切影像，交給 C71 與矩陣乘法加速器（MMA）估算姿態。Linux 再結合手腕位置與 R5F 量到的荷重變化，記錄物品放上或移開秤台的事件。 | [系統架構](https://github.com/fan-gu-hao/beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu-dual-model-collaborative-inference/blob/main/docs/architecture.md) · [實測紀錄](https://github.com/fan-gu-hao/beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu-dual-model-collaborative-inference/blob/main/docs/validation.md) |
-| [STM32MP1 跨核心測距平台](https://github.com/fan-gu-hao/stm32mp1-a7-m4-system-integration) | 在 A7 的 Linux 觸控介面啟停測距。M4 讀取飛時測距感測器（VL53L0X），再經跨核心訊息通道（RPMsg）回傳距離，畫面即時繪出曲線。 | [實機影片](https://www.youtube.com/watch?v=KmpvJKtkULM) · [周邊與通訊](https://github.com/fan-gu-hao/stm32mp1-a7-m4-system-integration/blob/main/docs/tof.md) |
+| [STM32N6 雙模型語音找物系統](https://github.com/fan-gu-hao/stm32n6-voice-object-finder) | 說出物品的英文名稱，就能切換攝影機正在搜尋的目標。自行訓練的語音模型與持續做實例分割的視覺模型，依序使用同一顆神經網路處理器（NPU）。 | [實機影片](https://youtu.be/m7wET9g5u6k) · [語音測試](https://github.com/fan-gu-hao/stm32n6-voice-object-finder/blob/main/docs/results.md) |
+| [beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu](https://github.com/fan-gu-hao/beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu-dual-model-collaborative-inference) | 由 Hailo-8L 找出人物，依人物框裁切影像，交給 C71 與矩陣乘法加速器（MMA）估算姿態。Linux 再結合手腕位置與 R5F 量到的荷重變化，記錄物品放上或移開秤台的事件。 | [系統架構](https://github.com/fan-gu-hao/beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu-dual-model-collaborative-inference/blob/main/docs/architecture.md) · [實測紀錄](https://github.com/fan-gu-hao/beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu-dual-model-collaborative-inference/blob/main/docs/validation.md) |
+| [STM32MP1 異質核心測距與視覺化平台](https://github.com/fan-gu-hao/stm32mp1-a7-m4-system-integration) | 在 A7 的 Linux 觸控介面啟停測距。M4 讀取飛時測距感測器（VL53L0X），再經跨核心訊息通道（RPMsg）回傳距離，畫面即時繪出曲線。 | [實機影片](https://www.youtube.com/watch?v=KmpvJKtkULM) · [周邊與通訊](https://github.com/fan-gu-hao/stm32mp1-a7-m4-system-integration/blob/main/docs/tof.md) |
 | [STM32N6 即時實例分割](https://github.com/fan-gu-hao/stm32n6-instance-segmentation) | 將 YOLOv8n-seg 量化為 8 位元整數（INT8），在板上辨識物件並疊加分割遮罩。固定輸入下，30 次模型推論平均 **48.61 毫秒**。 | [實機照片](https://github.com/fan-gu-hao/stm32n6-instance-segmentation/blob/main/assets/demo/stm32n6-instance-segmentation.jpg) · [效能量測](https://github.com/fan-gu-hao/stm32n6-instance-segmentation/blob/main/docs/a3_performance_20260918/README.md) |
 | [智慧車｜巡邏避障與遠端操控](https://github.com/fan-gu-hao/smart-car) | 從電源分路、配線到整車軟韌體皆獨立完成。Jetson Orin Nano 處理影像與巡邏，STM32F412 讀取四向距離，遇到障礙或命令逾時會獨立鎖定中立油門。 | [實機影片](https://youtu.be/pAVebk_odPo) · [控制架構](https://github.com/fan-gu-hao/smart-car/blob/main/docs/architecture.md) |
 
@@ -35,7 +35,7 @@ I'm **Fan Chia-Hao**. I develop embedded Linux systems and microcontroller firmw
 
 ### 微控制器上的雙模型與記憶體配置
 
-在 STM32N6 語音找物系統中，麥克風透過直接記憶體存取（DMA）持續收音。我在即時作業系統（FreeRTOS）中，把影像訊號處理、推論及顯示分給三個任務，並為語音模型保留 256 KiB 工作區。定版量化模型在 16 段保留音訊的離線測試中正確分類 15 段。[雙模型記憶體配置](https://github.com/fan-gu-hao/stm32n6-voice-object-finder/blob/main/docs/memory-deployment.md) · [語音驗證紀錄](https://github.com/fan-gu-hao/stm32n6-voice-object-finder/blob/main/docs/results.md)
+在 STM32N6 雙模型語音找物系統中，麥克風透過直接記憶體存取（DMA）持續收音。我在即時作業系統（FreeRTOS）中，把影像訊號處理、推論及顯示分給三個任務，並為語音模型保留 256 KiB 工作區。定版量化模型在 16 段保留音訊的離線測試中正確分類 15 段。[雙模型記憶體配置](https://github.com/fan-gu-hao/stm32n6-voice-object-finder/blob/main/docs/memory-deployment.md) · [語音驗證紀錄](https://github.com/fan-gu-hao/stm32n6-voice-object-finder/blob/main/docs/results.md)
 
 在獨立的實例分割專案中，我把一個加速器記憶體池的可分配容量從 448 KiB 調降至 320 KiB，再用同一組 50 張影像重跑推論。**每張影像在兩種配置下的板端輸出都逐位元組相同。**[記憶體配置對照實驗](https://github.com/fan-gu-hao/stm32n6-instance-segmentation/blob/main/docs/a4_memory_20260918/README.md)
 
