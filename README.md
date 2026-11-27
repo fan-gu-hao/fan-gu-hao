@@ -37,16 +37,16 @@ On the **BeagleBone AI-64**, I use Hailo-8L person detections to crop images for
 
 ### 板級支援與跨核心通訊
 
-在 STM32MP1 上，我用裝置樹（Device Tree）將 I²C5 與兩支接腳配置給 M4，讓它直接操作測距感測器。另在 Linux 接腳控制驅動（pinctrl）的探測流程加入紀錄，完成主機端核心交叉編譯驗證。[核心建置紀錄](https://github.com/fan-gu-hao/stm32mp1-a7-m4-system-integration/blob/main/official-baseline/kernel/results/kernel-validation.txt)
+我在 **STM32MP1** 的 Linux 裝置樹（Device Tree）停用 I²C5 節點，將 I²C5 與 PA11、PA12 留給 M4。追查感測器重置後的首次讀取錯誤時，我把讀取型號延後 5 毫秒。板上隨後能辨識感測器，驗收時連續收到 30 筆測距資料。 [板端除錯與測距驗收](https://github.com/fan-gu-hao/stm32mp1-a7-m4-system-integration/blob/main/docs/tof.md) · [接腳控制驅動（pinctrl）的主機端建置紀錄](https://github.com/fan-gu-hao/stm32mp1-a7-m4-system-integration/blob/main/official-baseline/kernel/results/kernel-validation.txt)
 
-在 BeagleBone AI-64 上，我為 C71 額外保留 128 MiB 外部記憶體，並調整韌體的連結配置。A72 將影像分塊傳送，C71 收齊並核對整張影像的校驗碼（CRC32）後才執行姿態推論。整合展示的畫面更新約為每秒 9.7 至 10.1 幀。[跨核心影像傳輸程式](https://github.com/fan-gu-hao/beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu-dual-model-collaborative-inference/blob/main/firmware/c71/pdk-overrides/ti/drv/ipc/examples/common/src/bb_pose_transport_v2.inc) · [開機與展示量測](https://github.com/fan-gu-hao/beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu-dual-model-collaborative-inference/blob/main/docs/validation.md)
+我為 **BeagleBone AI-64** 的 C71 保留額外 128 MiB 外部記憶體，並讓韌體的連結配置對應到該保留區。A72 分塊傳圖，C71 核對影格編號、位移與整張影像的校驗碼（CRC32）後才推論。即時整合時，傳圖約 42～57 毫秒，推論請求往返約 7.8～10 毫秒。 [記憶體配置](https://github.com/fan-gu-hao/beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu-dual-model-collaborative-inference/blob/main/docs/architecture.md) · [分塊傳圖程式](https://github.com/fan-gu-hao/beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu-dual-model-collaborative-inference/blob/main/firmware/c71/pdk-overrides/ti/drv/ipc/examples/common/src/bb_pose_transport_v2.inc) · [分段量測與整機展示（每秒 9.7～10.1 幀）](https://github.com/fan-gu-hao/beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu-dual-model-collaborative-inference/blob/main/docs/validation.md)
 
 ### 微控制器上的雙模型與記憶體配置
 
-在 STM32N6 雙模型語音找物系統中，麥克風透過直接記憶體存取（DMA）持續收音。我在即時作業系統（FreeRTOS）中，把影像訊號處理、推論及顯示分給三個任務，並為語音模型保留 256 KiB 工作區。定版量化模型在 16 段保留音訊的離線測試中正確分類 15 段。[雙模型記憶體配置](https://github.com/fan-gu-hao/stm32n6-voice-object-finder/blob/main/docs/memory-deployment.md) · [語音驗證紀錄](https://github.com/fan-gu-hao/stm32n6-voice-object-finder/blob/main/docs/results.md)
+**STM32N6 雙模型語音找物系統**透過直接記憶體存取（DMA）持續收音。我在即時作業系統（FreeRTOS）中，將影像訊號處理、雙模型推論與顯示分給三個任務。語音工作區預留 256 KiB，連結器顯示一般區段占用為 0。核對產碼報告後，我確認模型以絕對位址配置了 17,440 位元組。 [雙模型記憶體配置](https://github.com/fan-gu-hao/stm32n6-voice-object-finder/blob/main/docs/memory-deployment.md) · [保留音訊離線測試（16 段中正確分類 15 段）](https://github.com/fan-gu-hao/stm32n6-voice-object-finder/blob/main/docs/results.md)
 
-在獨立的實例分割專案中，我把一個加速器記憶體池的可分配容量從 448 KiB 調降至 320 KiB，再用同一組 50 張影像重跑推論。**每張影像在兩種配置下的板端輸出都逐位元組相同。**[記憶體配置對照實驗](https://github.com/fan-gu-hao/stm32n6-instance-segmentation/blob/main/docs/a4_memory_20260918/README.md)
+在 **STM32N6 即時實例分割**實驗中，我把記憶體池 `npuRAM6` 的可分配容量從 448 KiB 降至 320 KiB。編譯器回報的實體記憶體池總配置用量減少 **5.6%**，兩種配置各量測 30 次，平均推論時間都約 **48.6 毫秒**。縮減配置跑完 50 張影像後，每張的兩個原始輸出都與先前保存的板端基準逐位元組一致。 [記憶體與推論時間對照實驗](https://github.com/fan-gu-hao/stm32n6-instance-segmentation/blob/main/docs/a4_memory_20260918/README.md)
 
 ### 多行程影像處理與即時控制
 
-在智慧車上，我把影像推論與網路傳輸拆成獨立行程，雷達與串列通訊則各由執行緒處理。整合時發現，切換到故障狀態的瞬間，另一個執行緒仍可能送出先前取出的油門命令。我改用同一把鎖保護狀態檢查與命令派送，讓先前取出的油門命令在送往串列埠前再經一次檢查。[控制權管理程式](https://github.com/fan-gu-hao/smart-car/blob/main/jetson/minitesla_sensors/control.py)
+**智慧車**早期可能在切入故障狀態後，仍送出先前取出的油門命令。我讓命令時效與感測狀態的檢查、串列埠寫入共用同一把鎖。故障切換先完成時，下一次寫入就是中立值。若寫入先開始，則在當次寫完後切換狀態。新增的 19 項同步與資源排他軟體測試涵蓋故障切換順序及等鎖期間資料過期的情況。 [命令派送原始碼](https://github.com/fan-gu-hao/smart-car/blob/main/jetson/minitesla_sensors/control.py#L796) · [同步修正與軟體測試紀錄](https://github.com/fan-gu-hao/smart-car/blob/main/archive/release_notes/04_MiniTesla_Phase4_ConcurrencyFix_v1.md)
