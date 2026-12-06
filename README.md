@@ -2,18 +2,26 @@
 
 我開發嵌入式 Linux 系統與微控制器（MCU）韌體，專注於板級支援套件（BSP）整合與邊緣運算。我為異質多核心平台配置周邊與記憶體，並實作跨核心通訊。例如在 STM32MP1 上，我讓 A7 的 Linux 觸控介面能啟停 M4 的測距工作，並即時顯示距離曲線。
 
+我用 **STM32N6** 開發了兩套**微控制器級邊緣人工智慧（Edge AI）系統**。在**雙模型語音找物系統**中，我自行設計並訓練語音關鍵字辨識模型，將音訊特徵擷取從 Python 移植到 C，再把語音與視覺模型量化為 8 位元整數（INT8）。我為兩個模型分配各自的記憶體工作區，讓它們在即時作業系統（FreeRTOS）中依序使用同一顆神經網路加速器（NPU）。說出「cup」即可指定搜尋杯子，攝影機持續辨識，找到時便在螢幕上標出目標。
+
+在另一個 **STM32N6 即時實例分割**專案中，我調整 80 類物件分割模型（YOLOv8n-seg）的匯出設定，將量化模型與韌體燒錄到外部快閃記憶體，讓開發板上電後即可獨立辨識物件。我以硬體雙緩衝讓相機在推論期間擷取下一張影像，並只重繪需要更新的物件框與遮罩區域。另一次記憶體配置實驗中，我縮減加速器的記憶體池，並用 50 張影像驗證兩種配置的板端輸出逐位元組一致。
+
 我獨立打造可巡邏避障與 5G 遠端操控的**智慧車**，從元件選型、電源分路與配線，到車載軟體與控制韌體整合。Jetson Orin Nano 的圖形處理器（GPU）在車上執行影像分割。我將推論與網路傳輸拆成獨立行程，以不同執行緒處理雷達與控制通訊，並由 STM32F412 負責油門、轉向及四向測距保護。
 
-在 **BeagleBone AI-64** 上，我整合外接的 Hailo-8L 與板載的 TI 矩陣乘法加速器（MMA），讓兩個模型在板端接續推論，完成**雙人工智慧（AI）加速器協作的邊緣運算**。Hailo-8L 先從整張影像偵測人物與物品，A72 依人物框裁切影像，再交給 C71 搭配 MMA 估測人體姿態。系統利用秤重變化判斷物品何時被移走，再由手腕位置判斷當時是否有人伸手靠近秤台。在 **STM32N6** 上，我讓量化的語音與視覺模型共用一顆神經網路處理器（NPU）。我也在同款開發板上調整實例分割模型的匯出方式，讓相機在推論期間擷取下一張影像。
+在 **BeagleBone AI-64** 上，我整合外接的 Hailo-8L 與板載的 TI 矩陣乘法加速器（MMA），讓兩個模型在板端接續推論，完成**雙人工智慧（AI）加速器協作的邊緣運算**。Hailo-8L 先從整張影像偵測人物與物品，A72 依人物框裁切影像，再交給 C71 搭配 MMA 估測人體姿態。系統利用秤重變化判斷物品何時被移走，再由手腕位置判斷當時是否有人伸手靠近秤台。
 
 <details>
 <summary>English overview</summary>
 
 I'm **Fan Chia-Hao**. I develop embedded Linux systems and microcontroller firmware, with a focus on board support package (BSP) integration and edge computing. I assign peripherals and memory to individual cores and implement communication between them. On the STM32MP1, my Linux touchscreen application on the Cortex-A7 starts and stops ranging on the Cortex-M4 and plots the measurements as they arrive.
 
+I built two **microcontroller-level edge AI systems on the STM32N6**. For the voice object finder, I designed and trained a keyword spotting model, ported audio feature extraction from Python to C, and quantized the speech and vision models to 8-bit integers (INT8). I gave each model its own workspace and scheduled them under FreeRTOS to share one on-chip neural processing unit (NPU) in sequence. Saying “cup” selects the search target while vision continues running. The display highlights the cup when the system finds it.
+
+In a separate **STM32N6 instance segmentation** project, I revised the export settings for the 80-class YOLOv8n-seg model and programmed the quantized model and firmware into external flash so the board could boot and run segmentation on its own. I used hardware double buffering to capture the next image during inference and limited redraws to the regions where boxes and masks needed updating. In a separate memory experiment, I reduced an accelerator memory pool and verified that both configurations produced byte-identical on-board outputs for all 50 test images.
+
 I independently built a **smart car** for autonomous patrol, obstacle avoidance, and 5G teleoperation. My work spanned component selection, power distribution, wiring, onboard software, and control firmware. A Jetson Orin Nano runs image segmentation on its GPU. I separated inference and network streaming into different processes and used dedicated threads for LiDAR and control communication. The STM32F412 handles throttle, steering, and protection based on four-direction ranging.
 
-On the **BeagleBone AI-64**, I integrated two AI accelerators for edge inference. The external Hailo-8L detects people and objects in the full image. The A72 crops the image around the selected person for pose estimation on the C71 DSP using TI’s on-chip matrix multiplication accelerator (MMA). Load-cell readings from the R5F indicate when an object is placed or removed. Wrist positions show whether a hand was near the platform at the time. On the **STM32N6**, I deployed quantized speech and vision models that share one neural processing unit. For a separate instance segmentation project on the same board model, I revised the model export and enabled the camera to capture the next frame during inference.
+On the **BeagleBone AI-64**, I integrated two AI accelerators for edge inference. The external Hailo-8L detects people and objects in the full image. The A72 crops the image around the selected person for pose estimation on the C71 DSP using TI’s on-chip matrix multiplication accelerator (MMA). Load-cell readings from the R5F indicate when an object is placed or removed. Wrist positions show whether a hand was near the platform at the time.
 
 - [STM32N6 Dual-Model Voice Object Finder](https://github.com/fan-gu-hao/stm32n6-voice-object-finder) runs a custom keyword spotter and a continuously running vision model on one shared accelerator. Saying “cup,” “bottle,” or “phone” selects the search target.
 - [beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu](https://github.com/fan-gu-hao/beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu-dual-model-collaborative-inference) uses Hailo-8L detections to guide pose estimation on TI C71/MMA, then uses wrist positions to add context to placements and removals detected by the load cell. [Hardware demo](https://youtu.be/t1ruN_BUJVg)
