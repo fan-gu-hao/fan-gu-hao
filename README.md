@@ -4,7 +4,7 @@
 
 我獨立打造可巡邏避障與 5G 遠端操控的**智慧車**，從元件選型、電源分路與配線，到車載軟體與控制韌體整合。Jetson Orin Nano 的圖形處理器（GPU）在車上執行影像分割。我將推論與網路傳輸拆成獨立行程，以不同執行緒處理雷達與控制通訊，並由 STM32F412 負責油門、轉向及四向測距保護。
 
-在 **BeagleBone AI-64** 上，我用 Hailo-8L 找出人物，再依偵測框裁切影像，交由 TI C71 搭配矩陣乘法加速器（MMA）估測人體姿態，並結合 R5F 取得的荷重資料判斷物品放置與移除。在 **STM32N6** 上，我讓量化的語音與視覺模型共用一顆神經網路處理器（NPU）。另在實例分割專案中，我量測板端推論延遲，並以 50 張影像驗證兩種記憶體配置的輸出逐位元組一致。
+在 **BeagleBone AI-64** 上，我讓 Hailo-8L 偵測人物，再由 TI C71 搭配矩陣乘法加速器（MMA）估測姿態。系統利用秤重變化判斷物品何時被移走，再由手腕位置判斷當時是否有人伸手靠近秤台。在 **STM32N6** 上，我讓量化的語音與視覺模型共用一顆神經網路處理器（NPU）。我也在同款開發板上調整實例分割模型的匯出方式，讓相機在推論期間擷取下一張影像。
 
 <details>
 <summary>English overview</summary>
@@ -13,13 +13,13 @@ I'm **Fan Chia-Hao**. I develop embedded Linux systems and microcontroller firmw
 
 I independently built a **smart car** for autonomous patrol, obstacle avoidance, and 5G teleoperation. My work spanned component selection, power distribution, wiring, onboard software, and control firmware. A Jetson Orin Nano runs image segmentation on its GPU. I separated inference and network streaming into different processes and used dedicated threads for LiDAR and control communication. The STM32F412 handles throttle, steering, and protection based on four-direction ranging.
 
-On the **BeagleBone AI-64**, I use Hailo-8L person detections to crop images for pose estimation on the TI C71 and its matrix multiplication accelerator (MMA). I combine pose results with load-cell readings from the R5F to identify when an object is placed on or removed from the platform. On the **STM32N6**, I deployed quantized speech and vision models that share one neural processing unit. In a separate instance segmentation project, I measured on-board inference latency and verified byte-identical outputs across two memory configurations on 50 images.
+On the **BeagleBone AI-64**, I use Hailo-8L person detections to crop images for pose estimation on the TI C71 and its matrix multiplication accelerator (MMA). Load-cell readings from the R5F indicate when an object is placed or removed. Wrist positions show whether a hand was near the platform at the time. On the **STM32N6**, I deployed quantized speech and vision models that share one neural processing unit. For a separate instance segmentation project on the same board model, I revised the model export and enabled the camera to capture the next frame during inference.
 
-- [STM32N6 Dual-Model Voice Object Finder](https://github.com/fan-gu-hao/stm32n6-voice-object-finder) runs a custom keyword spotter and a continuously running vision model on one shared accelerator. Voice commands select the object to find.
-- [beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu](https://github.com/fan-gu-hao/beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu-dual-model-collaborative-inference) uses Hailo-8L detections to guide pose estimation on TI C71/MMA, then combines the results with load-cell readings from the R5F.
+- [STM32N6 Dual-Model Voice Object Finder](https://github.com/fan-gu-hao/stm32n6-voice-object-finder) runs a custom keyword spotter and a continuously running vision model on one shared accelerator. Saying “cup,” “bottle,” or “phone” selects the search target.
+- [beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu](https://github.com/fan-gu-hao/beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu-dual-model-collaborative-inference) uses Hailo-8L detections to guide pose estimation on TI C71/MMA, then uses wrist positions to add context to placements and removals detected by the load cell. [Hardware demo](https://youtu.be/t1ruN_BUJVg)
 - [STM32MP1 Heterogeneous-Core Ranging and Visualization Platform](https://github.com/fan-gu-hao/stm32mp1-a7-m4-system-integration) connects a Linux touchscreen application on the Cortex-A7 to a time-of-flight sensor managed by Cortex-M4 firmware.
-- [STM32N6 instance segmentation](https://github.com/fan-gu-hao/stm32n6-instance-segmentation) runs an INT8 YOLOv8n-seg model on the board. Fixed-input inference averaged 48.61 ms, and two memory configurations produced byte-identical outputs on 50 images.
-- [Smart Car — Embedded AI Patrol, Obstacle Avoidance, and Teleoperation](https://github.com/fan-gu-hao/smart-car) uses a Jetson Orin Nano for onboard image segmentation and patrol decisions. The STM32F412 monitors range in four directions and locks the throttle in neutral when it detects an obstacle or a control command times out. I built the vehicle from power distribution and wiring through firmware and remote operation.
+- [STM32N6 instance segmentation](https://github.com/fan-gu-hao/stm32n6-instance-segmentation) runs an INT8 YOLOv8n-seg model on the board. On the same board and input image, mean inference time fell from 48.84 to 31.52 ms. In a separate 30.1-minute run, bounding boxes and masks updated 26.0 times per second on average. [Measurements](https://github.com/fan-gu-hao/stm32n6-instance-segmentation/blob/main/docs/performance-update/README.md)
+- [Smart Car — Embedded AI Patrol, Obstacle Avoidance, and Teleoperation](https://github.com/fan-gu-hao/smart-car) uses a Jetson Orin Nano for onboard image segmentation and patrol decisions. I retrained YOLOv8s-seg with a vacant-parking-space class and deployed the 81-class model on the vehicle. The STM32F412 monitors range in four directions and locks the throttle in neutral when it detects an obstacle or a control command times out. I built the vehicle from power distribution and wiring through firmware and remote operation.
 
 </details>
 
@@ -27,11 +27,11 @@ On the **BeagleBone AI-64**, I use Hailo-8L person detections to crop images for
 
 | 專案與原始碼 | 實作成果 | 展示與驗證 |
 | --- | --- | --- |
-| [STM32N6 雙模型語音找物系統](https://github.com/fan-gu-hao/stm32n6-voice-object-finder) | 說出物品的英文名稱，就能切換攝影機正在搜尋的目標。自行訓練的語音模型與持續做實例分割的視覺模型，依序使用同一顆神經網路處理器（NPU）。 | [實機影片](https://youtu.be/m7wET9g5u6k) · [語音測試](https://github.com/fan-gu-hao/stm32n6-voice-object-finder/blob/main/docs/results.md) |
-| [beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu](https://github.com/fan-gu-hao/beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu-dual-model-collaborative-inference) | 由 Hailo-8L 找出人物，依人物框裁切影像，交給 C71 與矩陣乘法加速器（MMA）估算姿態。Linux 再結合手腕位置與 R5F 量到的荷重變化，記錄物品放上或移開秤台的事件。 | [系統架構](https://github.com/fan-gu-hao/beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu-dual-model-collaborative-inference/blob/main/docs/architecture.md) · [實測紀錄](https://github.com/fan-gu-hao/beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu-dual-model-collaborative-inference/blob/main/docs/validation.md) |
+| [STM32N6 雙模型語音找物系統](https://github.com/fan-gu-hao/stm32n6-voice-object-finder) | 說出杯子（cup）、水瓶（bottle）或手機（phone）的英文名稱，就能切換攝影機搜尋的目標。自行訓練的語音模型與持續做實例分割的視覺模型，依序使用同一顆神經網路處理器（NPU）。 | [實機影片](https://youtu.be/m7wET9g5u6k) · [語音測試](https://github.com/fan-gu-hao/stm32n6-voice-object-finder/blob/main/docs/results.md) |
+| [beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu](https://github.com/fan-gu-hao/beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu-dual-model-collaborative-inference) | Hailo-8L 找出人物後，C71 與矩陣乘法加速器（MMA）根據裁切的人物影像估算姿態。R5F 回傳荷重資料，Linux 據此記錄物品放置與移除的時間，並以手腕位置判斷當時是否有人伸手靠近秤台。 | [實機影片](https://youtu.be/t1ruN_BUJVg) · [實測紀錄](https://github.com/fan-gu-hao/beaglebone-ai64-hailo8l-heterogeneous-multicore-dual-npu-dual-model-collaborative-inference/blob/main/docs/validation.md) |
 | [STM32MP1 異質核心測距與視覺化平台](https://github.com/fan-gu-hao/stm32mp1-a7-m4-system-integration) | 在 A7 的 Linux 觸控介面啟停測距。M4 讀取飛時測距感測器（VL53L0X），再經跨核心訊息通道（RPMsg）回傳距離，畫面即時繪出曲線。 | [實機影片](https://www.youtube.com/watch?v=KmpvJKtkULM) · [周邊與通訊](https://github.com/fan-gu-hao/stm32mp1-a7-m4-system-integration/blob/main/docs/tof.md) |
-| [STM32N6 即時實例分割](https://github.com/fan-gu-hao/stm32n6-instance-segmentation) | 將 YOLOv8n-seg 量化為 8 位元整數（INT8），在板上辨識物件並疊加分割遮罩。固定輸入下，30 次模型推論平均 **48.61 毫秒**。 | [實機照片](https://github.com/fan-gu-hao/stm32n6-instance-segmentation/blob/main/assets/demo/stm32n6-instance-segmentation.jpg) · [效能量測](https://github.com/fan-gu-hao/stm32n6-instance-segmentation/blob/main/docs/a3_performance_20260918/README.md) |
-| [智慧車｜嵌入式人工智慧巡邏避障與遠端操控](https://github.com/fan-gu-hao/smart-car) | 從電源分路、配線到整車軟韌體皆獨立完成。Jetson Orin Nano 負責車載邊緣運算，執行影像分割與巡邏決策。STM32F412 讀取四向距離，遇到障礙或命令逾時便將油門鎖在中立位置。 | [實機影片](https://youtu.be/pAVebk_odPo) · [控制架構](https://github.com/fan-gu-hao/smart-car/blob/main/docs/architecture.md) |
+| [STM32N6 即時實例分割](https://github.com/fan-gu-hao/stm32n6-instance-segmentation) | 將 YOLOv8n-seg 量化為 8 位元整數（INT8），在板上辨識物件並疊加分割遮罩。展示版對同一張影像推論 30 次，平均 **31.52 毫秒**。另一次 30.1 分鐘連續測試中，物件框與遮罩平均每秒更新 **26.0 次**。 | [實機照片](https://github.com/fan-gu-hao/stm32n6-instance-segmentation/blob/main/assets/demo/stm32n6-instance-segmentation.jpg) · [展示版效能量測](https://github.com/fan-gu-hao/stm32n6-instance-segmentation/blob/main/docs/performance-update/README.md) |
+| [智慧車｜嵌入式人工智慧巡邏避障與遠端操控](https://github.com/fan-gu-hao/smart-car) | 從電源分路、配線到整車軟韌體皆獨立完成。我加入空車位影像重新訓練實例分割模型（YOLOv8s-seg），把 81 類模型部署到 Jetson Orin Nano。車上同步執行影像辨識與巡邏避障。STM32F412 讀取四向距離，遇到障礙或命令逾時便將油門鎖在中立位置。 | [實機影片](https://youtu.be/pAVebk_odPo) · [模型訓練與部署](https://github.com/fan-gu-hao/smart-car/blob/main/docs/model-training.md) · [控制架構](https://github.com/fan-gu-hao/smart-car/blob/main/docs/architecture.md) |
 
 ## 工程實作與量測
 
@@ -45,7 +45,9 @@ On the **BeagleBone AI-64**, I use Hailo-8L person detections to crop images for
 
 **STM32N6 雙模型語音找物系統**透過直接記憶體存取（DMA）持續收音。我在即時作業系統（FreeRTOS）中，將影像訊號處理、雙模型推論與顯示分給三個任務。語音工作區預留 256 KiB，連結器顯示一般區段占用為 0。核對產碼報告後，我確認模型以絕對位址配置了 17,440 位元組。 [雙模型記憶體配置](https://github.com/fan-gu-hao/stm32n6-voice-object-finder/blob/main/docs/memory-deployment.md) · [保留音訊離線測試（16 段中正確分類 15 段）](https://github.com/fan-gu-hao/stm32n6-voice-object-finder/blob/main/docs/results.md)
 
-在 **STM32N6 即時實例分割**實驗中，我把記憶體池 `npuRAM6` 的可分配容量從 448 KiB 降至 320 KiB。編譯器回報的實體記憶體池總配置用量減少 **5.6%**，兩種配置各量測 30 次，平均推論時間都約 **48.6 毫秒**。縮減配置跑完 50 張影像後，每張的兩個原始輸出都與先前保存的板端基準逐位元組一致。 [記憶體與推論時間對照實驗](https://github.com/fan-gu-hao/stm32n6-instance-segmentation/blob/main/docs/a4_memory_20260918/README.md)
+在 **STM32N6 即時實例分割**的早期記憶體對照實驗中，我把記憶體池 `npuRAM6` 的可分配容量從 448 KiB 降至 320 KiB。編譯器回報的實體記憶體池總配置用量減少 **5.6%**。縮減配置跑完 50 張影像後，每張的兩個原始輸出都與先前保存的板端基準逐位元組一致。 [記憶體與推論時間對照實驗](https://github.com/fan-gu-hao/stm32n6-instance-segmentation/blob/main/docs/a4_memory_20260918/README.md)
+
+後續展示版沿用原始模型權重，透過匯出設定減少運算圖中的乘法節點。用同一塊板、同一張影像各推論 30 次，平均時間從 **48.84 毫秒降至 31.52 毫秒**。韌體以硬體雙緩衝在推論期間擷取下一張影像，並只重繪需要更新的疊圖區域。 [同板模型對照與長時間量測](https://github.com/fan-gu-hao/stm32n6-instance-segmentation/blob/main/docs/performance-update/README.md)
 
 ### 多行程影像處理與即時控制
 
